@@ -108,6 +108,7 @@ public sealed partial class OverlayPage : UserControl
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)
     {
         RefreshMasks();
+        KeepToolbarInsideDisplay();
     }
 
     /// <summary>
@@ -428,9 +429,9 @@ public sealed partial class OverlayPage : UserControl
         PrepareNativeContextMenu();
 
         // With no pointer position, place the menu near the toolbar where keyboard focus starts.
-        double x = Math.Max(0, RegionClickCanvas.ActualWidth / 2);
         var toolbarBottom = Toolbar.TransformToVisual(RegionClickCanvas)
-            .TransformPoint(new Windows.Foundation.Point(0, Toolbar.ActualHeight));
+            .TransformPoint(new Windows.Foundation.Point(Toolbar.ActualWidth / 2, Toolbar.ActualHeight));
+        double x = Math.Max(0, toolbarBottom.X);
         double y = Math.Max(0, toolbarBottom.Y);
         ContextMenuFlyout.ShowAt(RegionClickCanvas, new Windows.Foundation.Point(x, y));
     }

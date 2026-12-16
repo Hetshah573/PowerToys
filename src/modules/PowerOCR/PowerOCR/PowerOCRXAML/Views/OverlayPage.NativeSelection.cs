@@ -338,7 +338,7 @@ public sealed partial class OverlayPage
         }
 
         var exclusions = new List<PixelRect>(2);
-        AddNativeExclusion(Toolbar, exclusions);
+        AddNativeExclusion(Toolbar, exclusions, _toolbarDragPointerId is null ? 0 : ToolbarDragHolePadding);
         if (ErrorInfoBar.IsOpen)
         {
             AddNativeExclusion(ErrorInfoBar, exclusions);
@@ -351,7 +351,7 @@ public sealed partial class OverlayPage
         }
     }
 
-    private void AddNativeExclusion(FrameworkElement element, List<PixelRect> exclusions)
+    private void AddNativeExclusion(FrameworkElement element, List<PixelRect> exclusions, double padding = 0)
     {
         if (_capture is null || element.Visibility != Visibility.Visible || element.ActualWidth <= 0 || element.ActualHeight <= 0)
         {
@@ -360,7 +360,19 @@ public sealed partial class OverlayPage
 
         double scale = XamlRoot.RasterizationScale;
         Point clientOffset = GetNativeClientOffset();
-        Rect bounds = element.TransformToVisual(this).TransformBounds(new Rect(0, 0, element.ActualWidth, element.ActualHeight));
+        Rect bounds = element.TransformToVisual(this).TransformBounds(
+            new Rect(-padding, -padding, element.ActualWidth + (2 * padding), element.ActualHeight + (2 * padding)));
+
+        if (padding > 0)
+        {
+            // The page does not paint the outermost pixels, so do not expose them.
+            bounds.Intersect(new Rect(1, 1, Math.Max(0, ActualWidth - 2), Math.Max(0, ActualHeight - 2)));
+            if (bounds.IsEmpty)
+            {
+                return;
+            }
+        }
+
         int left = Math.Clamp((int)Math.Floor((bounds.Left * scale) + clientOffset.X), 0, _capture.Bounds.Width);
         int top = Math.Clamp((int)Math.Floor((bounds.Top * scale) + clientOffset.Y), 0, _capture.Bounds.Height);
         int right = Math.Clamp((int)Math.Ceiling((bounds.Right * scale) + clientOffset.X), left, _capture.Bounds.Width);

@@ -133,9 +133,14 @@
 
         <!--  Toolbar and error message share measured layout to avoid overlapping.  -->
         <Grid
+            x:Name="ToolbarPanel"
             Margin="12"
             HorizontalAlignment="Center"
-            VerticalAlignment="Top">
+            VerticalAlignment="Top"
+            SizeChanged="ToolbarPanel_SizeChanged">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="ToolbarTransform" />
+            </Grid.RenderTransform>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -160,6 +165,19 @@
                         Margin="4,8"
                         Orientation="Horizontal"
                         Spacing="4">
+                        <controls:ToolbarDragHandle
+                            x:Name="ToolbarDragHandle"
+                            x:Uid="ToolbarDragHandle"
+                            Width="24"
+                            Background="Transparent"
+                            PointerCanceled="ToolbarDragHandle_PointerInterrupted"
+                            PointerCaptureLost="ToolbarDragHandle_PointerInterrupted"
+                            PointerMoved="ToolbarDragHandle_PointerMoved"
+                            PointerPressed="ToolbarDragHandle_PointerPressed"
+                            PointerReleased="ToolbarDragHandle_PointerReleased">
+                            <FontIcon FontSize="16" Glyph="&#xE784;" />
+                        </controls:ToolbarDragHandle>
+
                         <ComboBox
                             x:Name="LanguagesComboBox"
                             x:Uid="LanguagesComboBox"
